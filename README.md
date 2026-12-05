@@ -19,7 +19,7 @@ Entidades con CRUD completo: **usuarios, videojuegos, jugadores y torneos** (los
 
 ## 2. Integrantes
 
-| Nombre | Matrícula / Rol |
+| Nombre | Registro |
 |---|---|
 | _Axel Xaviani Ibarra Viilanueva_ | _24310129_ |
 | _Leonel Hermenegildo Tapia Ramirez_ | _24310143_ |
