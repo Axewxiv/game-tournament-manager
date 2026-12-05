@@ -82,7 +82,7 @@ Para borrar también los datos y volver a cargar el seed: `docker compose down -
 
 ## 5. Pruebas en Postman
 
-1. Importar `postman/Torneos-REST-vs-GraphQL.postman_collection.json`.
+1. Importar `postman/JSON para importar a POSTMAN/Torneos-REST-vs-GraphQL.postman_collection.json`.
 2. Las variables de colección ya apuntan a los datos del seed (`usuario_id`, `videojuego_id`, `jugador_id`, `torneo_id`).
 3. Carpeta **REST**: `Listar`, `Obtener por ID`, `Crear`, `Actualizar`, `Eliminar` por cada entidad.
 4. Carpeta **GraphQL**: mismas operaciones (`query` / `mutation`) en `POST http://localhost:3002/graphql`.
