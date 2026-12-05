@@ -65,7 +65,7 @@ Proyecto-Arquitectura/
 ### Opción A: Docker Compose (recomendada)
 
 ```bash
-git clone <URL-DEL-REPOSITORIO>
+git clone https://github.com/Axewxiv/game-tournament-manager.git
 cd Proyecto-Arquitectura
 docker compose up --build
 ```
