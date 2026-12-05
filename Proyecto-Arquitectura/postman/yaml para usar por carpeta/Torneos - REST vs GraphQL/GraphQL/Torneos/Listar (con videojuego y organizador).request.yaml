@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{graphql_url}}/graphql"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: graphql
+  content:
+    query: |-
+      query {
+        obtenerTorneos {
+          id nombreTorneo tipoTorneo maxParticipantes fechaInicio
+          videojuego { nombre }
+          organizador { username }
+        }
+      }
+    variables: "{}"
+order: 1000

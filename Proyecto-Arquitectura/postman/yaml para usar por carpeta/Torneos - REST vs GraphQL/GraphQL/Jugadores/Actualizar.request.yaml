@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{graphql_url}}/graphql"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: graphql
+  content:
+    query: |-
+      mutation ($id: ID!, $input: JugadorUpdateInput!) {
+        actualizarJugador(id: $id, input: $input) { id gamertag }
+      }
+    variables: |-
+      {
+        "id": "{{jugador_id}}",
+        "input": {
+          "gamertag": "GamerActualizado"
+        }
+      }
+order: 4000
