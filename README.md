@@ -70,7 +70,7 @@ cd Proyecto-Arquitectura
 docker compose up --build
 ```
 
-Verifica que todo esté arriba:
+Verificar que todo esté arriba:
 
 - REST: http://localhost:3001/health
 - GraphQL: http://localhost:3002/health
@@ -78,37 +78,11 @@ Verifica que todo esté arriba:
 Para detener: `docker compose down`.
 Para borrar también los datos y volver a cargar el seed: `docker compose down -v`.
 
-### Opción B: Dockerfiles con `docker network`
 
-```bash
-docker network create torneos-net
-
-# 1) MongoDB con datos iniciales
-docker build -t torneos-mongo ./mongo
-docker run -d --name torneos-mongo --network torneos-net -p 27017:27017 \
-  -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_INITDB_ROOT_PASSWORD=admin123 \
-  -e MONGO_INITDB_DATABASE=torneos torneos-mongo
-
-# 2) API REST
-docker build -t torneos-rest-api ./rest-api
-docker run -d --name torneos-rest-api --network torneos-net -p 3001:3001 \
-  -e PORT=3001 -e MONGO_URI="mongodb://admin:admin123@torneos-mongo:27017/torneos?authSource=admin" \
-  torneos-rest-api
-
-# 3) API GraphQL
-docker build -t torneos-graphql-api ./graphql-api
-docker run -d --name torneos-graphql-api --network torneos-net -p 3002:3002 \
-  -e PORT=3002 -e MONGO_URI="mongodb://admin:admin123@torneos-mongo:27017/torneos?authSource=admin" \
-  torneos-graphql-api
-```
-
-> Si las APIs arrancan antes que Mongo, reintentan la conexión automáticamente durante ~30 s.
-
-Limpieza: `docker rm -f torneos-mongo torneos-rest-api torneos-graphql-api && docker network rm torneos-net`
 
 ## 5. Pruebas en Postman
 
-1. Importa `postman/Torneos-REST-vs-GraphQL.postman_collection.json`.
+1. Importar `postman/Torneos-REST-vs-GraphQL.postman_collection.json`.
 2. Las variables de colección ya apuntan a los datos del seed (`usuario_id`, `videojuego_id`, `jugador_id`, `torneo_id`).
 3. Carpeta **REST**: `Listar`, `Obtener por ID`, `Crear`, `Actualizar`, `Eliminar` por cada entidad.
 4. Carpeta **GraphQL**: mismas operaciones (`query` / `mutation`) en `POST http://localhost:3002/graphql`.
