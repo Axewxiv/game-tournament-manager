@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{rest_url}}/api/usuarios/{{usuario_id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "rol": "organizador"
+    }
+order: 4000

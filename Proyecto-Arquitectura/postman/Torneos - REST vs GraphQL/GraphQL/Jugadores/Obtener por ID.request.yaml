@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{graphql_url}}/graphql"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: graphql
+  content:
+    query: |-
+      query ($id: ID!) {
+        obtenerJugador(id: $id) { id gamertag usuario { username } }
+      }
+    variables: |-
+      {
+        "id": "{{jugador_id}}"
+      }
+order: 2000

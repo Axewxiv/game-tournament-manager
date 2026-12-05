@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{rest_url}}/api/videojuegos/{{videojuego_id}}"
+method: DELETE
+order: 5000

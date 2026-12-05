@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{rest_url}}/api/usuarios"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "nuevo_user",
+      "email": "nuevo@torneos.com",
+      "password": "Clave123!",
+      "rol": "jugador"
+    }
+order: 3000

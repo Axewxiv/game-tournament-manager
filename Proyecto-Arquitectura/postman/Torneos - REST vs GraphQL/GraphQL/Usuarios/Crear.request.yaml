@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{graphql_url}}/graphql"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: graphql
+  content:
+    query: |-
+      mutation ($input: UsuarioInput!) {
+        crearUsuario(input: $input) { id username email rol }
+      }
+    variables: |-
+      {
+        "input": {
+          "username": "nuevo_gql",
+          "email": "gql@torneos.com",
+          "password": "Clave123!",
+          "rol": "jugador"
+        }
+      }
+order: 3000

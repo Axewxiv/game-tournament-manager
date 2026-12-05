@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{graphql_url}}/graphql"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: graphql
+  content:
+    query: |-
+      query {
+        obtenerUsuarios { id username email rol }
+      }
+    variables: "{}"
+order: 1000

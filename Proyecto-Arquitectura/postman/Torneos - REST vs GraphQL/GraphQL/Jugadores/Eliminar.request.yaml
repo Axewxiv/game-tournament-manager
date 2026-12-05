@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{graphql_url}}/graphql"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: graphql
+  content:
+    query: |-
+      mutation ($id: ID!) {
+        eliminarJugador(id: $id) { mensaje id }
+      }
+    variables: |-
+      {
+        "id": "PEGA_AQUI_EL_ID_CREADO"
+      }
+order: 5000

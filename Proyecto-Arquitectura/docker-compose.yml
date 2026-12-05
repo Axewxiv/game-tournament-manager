@@ -1,0 +1,58 @@
+services:
+
+  mongo:
+    build: ./mongo
+    image: torneos-mongo
+    container_name: torneos-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: torneos
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - torneos-net
+
+  rest-api:
+    build: ./rest-api
+    image: torneos-rest-api
+    container_name: torneos-rest-api
+    environment:
+      PORT: 3001
+      MONGO_URI: mongodb://admin:admin123@mongo:27017/torneos?authSource=admin
+    ports:
+      - "3001:3001"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - torneos-net
+
+  graphql-api:
+    build: ./graphql-api
+    image: torneos-graphql-api
+    container_name: torneos-graphql-api
+    environment:
+      PORT: 3002
+      MONGO_URI: mongodb://admin:admin123@mongo:27017/torneos?authSource=admin
+    ports:
+      - "3002:3002"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - torneos-net
+
+volumes:
+  mongo_data:
+
+networks:
+  torneos-net:
+    driver: bridge
