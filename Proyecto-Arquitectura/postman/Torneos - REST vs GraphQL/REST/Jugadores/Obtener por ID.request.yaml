@@ -1,4 +1,0 @@
-$kind: http-request
-url: "{{rest_url}}/api/jugadores/{{jugador_id}}"
-method: GET
-order: 2000
