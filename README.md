@@ -66,6 +66,7 @@ Proyecto-Arquitectura/
 
 ```bash
 git clone https://github.com/Axewxiv/game-tournament-manager.git
+cd game-tournament-manager
 cd Proyecto-Arquitectura
 docker compose up --build
 ```
