@@ -1,0 +1,219 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: torneos
+---
+# Credenciales de MongoDB 
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mongo-credentials
+  namespace: torneos
+type: Opaque
+stringData:
+  MONGO_USER: admin
+  MONGO_PASSWORD: admin123
+  MONGO_DB: torneos
+---
+# ---------- MongoDB ----------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-pvc
+  namespace: torneos
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo
+  namespace: torneos
+  labels:
+    app: mongo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+        - name: mongo
+          image: torneos-mongo:latest       
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 27017
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: MONGO_USER
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: MONGO_PASSWORD
+            - name: MONGO_INITDB_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: MONGO_DB
+          readinessProbe:                   
+            exec:
+              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 10
+          livenessProbe:
+            exec:
+              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: mongo-data
+              mountPath: /data/db
+      volumes:
+        - name: mongo-data
+          persistentVolumeClaim:
+            claimName: mongo-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo
+  namespace: torneos
+spec:
+  type: ClusterIP
+  selector:
+    app: mongo
+  ports:
+    - port: 27017
+      targetPort: 27017
+---
+# ---------- REST API ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rest-api
+  namespace: torneos
+  labels:
+    app: rest-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rest-api
+  template:
+    metadata:
+      labels:
+        app: rest-api
+    spec:
+      initContainers:
+        - name: wait-for-mongo
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z mongo 27017; do echo esperando mongo; sleep 2; done"]
+      containers:
+        - name: rest-api
+          image: torneos-rest-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3001
+          env:
+            - name: PORT
+              value: "3001"
+            - name: MONGO_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: MONGO_USER
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: MONGO_PASSWORD
+            - name: MONGO_URI               
+              value: "mongodb://$(MONGO_USER):$(MONGO_PASSWORD)@mongo:27017/torneos?authSource=admin"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rest-api
+  namespace: torneos
+spec:
+  type: NodePort
+  selector:
+    app: rest-api
+  ports:
+    - port: 3001
+      targetPort: 3001
+      nodePort: 30001      
+---
+# ---------- GraphQL API ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: graphql-api
+  namespace: torneos
+  labels:
+    app: graphql-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: graphql-api
+  template:
+    metadata:
+      labels:
+        app: graphql-api
+    spec:
+      initContainers:
+        - name: wait-for-mongo
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z mongo 27017; do echo esperando mongo; sleep 2; done"]
+      containers:
+        - name: graphql-api
+          image: torneos-graphql-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3002
+          env:
+            - name: PORT
+              value: "3002"
+            - name: MONGO_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: MONGO_USER
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: MONGO_PASSWORD
+            - name: MONGO_URI
+              value: "mongodb://$(MONGO_USER):$(MONGO_PASSWORD)@mongo:27017/torneos?authSource=admin"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: graphql-api
+  namespace: torneos
+spec:
+  type: NodePort
+  selector:
+    app: graphql-api
+  ports:
+    - port: 3002
+      targetPort: 3002
+      nodePort: 30002     
