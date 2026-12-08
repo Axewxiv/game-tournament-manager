@@ -294,7 +294,7 @@ kubectl rollout restart deployment/mongo -n torneos
 
 ## 9. Conclusiones del equipo
 
-Docker y Kubernetes son herramientas fundamentales en el desarrollo de software actualmente. Nos permiten guardar en contenedores nuestros proyectos, desplegarlos de manera segura, correcta de manera orquestada para todos los servicios junto con prevención ante la caída de un Pod. Además, son una práctica profesional con la que trabajamos en nuestro día a día como desarrolladores de software en el diseño de la arquitectura de software para la planificación de un proyecto. 
+Docker y Kubernetes son herramientas fundamentales en el desarrollo de software actualmente. Nos permiten guardar en contenedores nuestros proyectos, desplegarlos de manera segura y orquestada para todos los servicios junto con prevención ante la caída de un Pod. Además, son una práctica profesional con la que trabajamos en nuestro día a día como desarrolladores de software, en el diseño de la arquitectura de software para la planificación de un proyecto. 
 
 En la primera fase, Docker y Docker Compose nos permitieron empaquetar la API REST, la API GraphQL y la base de datos MongoDB en imágenes independientes, y levantar todo el sistema con un solo comando, sin instalar Node ni MongoDB en nuestras computadoras. En la segunda fase, comprobamos que esas mismas imágenes se podían desplegar en Kubernetes sin modificar el código, lo que demuestra la portabilidad que ofrecen los contenedores: lo que funciona en un entorno funciona igual en otro.
 
